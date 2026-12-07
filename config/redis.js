@@ -1,21 +1,19 @@
-import { createClient } from "redis";
+import Redis from "ioredis";
 
-const redisClient = createClient({
-  url: process.env.REDIS_URL,
+const redis = new Redis(process.env.REDIS_URL, {
+  maxRetriesPerRequest: null,
+  enableReadyCheck: true,
+  retryStrategy(times) {
+    return Math.min(times * 1000, 10000);
+  },
 });
 
-redisClient.on("connect", () => {
-  console.log("✅ Redis Connected");
+redis.on("connect", () => {
+  console.log("Redis connected successfully");
 });
 
-redisClient.on("ready", () => {
-  console.log("🚀 Redis Ready");
+redis.on("error", (err) => {
+  console.error("Redis connection error:", err.message);
 });
 
-redisClient.on("error", (err) => {
-  console.error("❌ Redis Error:", err);
-});
-
-await redisClient.connect();
-
-export default redisClient;
+export default redis;
